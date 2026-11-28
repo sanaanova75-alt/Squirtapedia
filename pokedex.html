@@ -45,6 +45,14 @@ main {
 
 h2 { color: #70d5f6; }
 
+.dex-section-heading {
+  grid-column: 1 / -1;
+  margin-top: 30px;
+  padding: 12px;
+  background: #0b2342;
+  border-bottom: 2px solid #318ac0;
+  border-radius: 8px;
+}
 input, select {
   width: 100%;
   padding: 13px;
@@ -259,6 +267,23 @@ let allPokemon = [];
 let filteredPokemon = [];
 let searchTimer;
 let alternateForms = [];
+ const dexSections = [
+  "Kanto",
+  "Johto",
+  "Hoenn",
+  "Sinnoh",
+  "Unova",
+  "Kalos",
+"Kalos - Mega Evolution Part 1",
+"Kalos - Mega Evolution Part 2",
+  "Alola",
+  "Galar",
+  "GMAX",
+  "Hisuian Forms",
+  "Paldea",
+  "Mega Hyperspace",
+  "Mega Lumiose"
+];
 
 function getId(url) {
   return Number(url.split("/").filter(Boolean).pop());
@@ -300,47 +325,94 @@ async function getCached(url) {
 
   return data;
 }
+ 
+function getMegaSection(name) {
+  const kalosMega1 = [
+    "venusaur", "charizard-mega-x", "charizard-mega-y",
+    "blastoise", "alakazam", "gengar", "kangaskhan",
+    "pinsir", "gyarados", "aerodactyl", "mewtwo-mega-x",
+    "mewtwo-mega-y", "ampharos", "scizor", "heracross",
+    "houndoom", "tyranitar", "blaziken", "gardevoir",
+    "mawile", "aggron", "medicham", "manectric",
+    "banette", "absol", "garchomp", "lucario", "abomasnow"
+  ];
+
+  const kalosMega2 = [
+    "beedrill", "pidgeot", "slowbro", "steelix",
+    "sceptile", "swampert", "sableye", "sharpedo",
+    "camerupt", "altaria", "glalie", "salamence",
+    "metagross", "latias", "latios", "kyogre",
+    "groudon", "rayquaza", "lopunny", "gallade",
+    "audino", "diancie"
+  ];
+
+  if (kalosMega1.includes(name)) return "Kalos - Mega Evolution Part 1";
+  if (kalosMega2.includes(name)) return "Kalos - Mega Evolution Part 2";
+
+  return null;
+}
+
+function getGenerationSection(id) {
+  if (id <= 151) return "Kanto";
+  if (id <= 251) return "Johto";
+  if (id <= 386) return "Hoenn";
+  if (id <= 493) return "Sinnoh";
+  if (id <= 649) return "Unova";
+  if (id <= 721) return "Kalos";
+  if (id <= 809) return "Alola";
+  if (id <= 905) return "Galar";
+  if (id <= 1025) return "Paldea";
+
+  return "Unknown";
+}
 
 async function loadDex() {
   try {
     resultsInfo.textContent = "Loading all Pokémon and alternate forms...";
 
     const [speciesData, pokemonData] = await Promise.all([
-      getCached(API + "/pokemon-species/?limit=2000"), 
+      getCached(API + "/pokemon-species/?limit=2000"),
       getCached(API + "/pokemon/?limit=2000")
     ]);
 
     allPokemon = speciesData.results.map(item => ({
       name: item.name,
       id: getId(item.url),
-      apiName: item.name
+      apiName: item.name,
+      section: getGenerationSection(getId(item.url))
     }));
 
     alternateForms = pokemonData.results
       .map(item => {
         const apiName = item.name;
         const id = getId(item.url);
-       const baseName = apiName.replace(/-(alola|galar|hisui|paldea|gmax|mega|primal).*$/, "");
-const dexNumber = allPokemon.find(p => p.name === baseName)?.id || id;
+        const baseName = apiName.replace(/-(alola|galar|hisui|paldea|gmax|mega|primal).*$/, "");
+        const dexNumber = allPokemon.find(p => p.name === baseName)?.id || id;
 
-if (
-  !apiName.includes("-alola-cap") &&
-  (
-    apiName.includes("-alola") ||
-    apiName.includes("-galar") ||
-    apiName.includes("-hisui") ||
-    apiName.includes("-paldea") ||
-    apiName.includes("-gmax") ||
-    apiName.includes("-mega") ||
-    apiName.includes("-primal")
-  )
-) {
+        if (
+          !apiName.includes("-alola-cap") &&
+          (
+            apiName.includes("-alola") ||
+            apiName.includes("-galar") ||
+            apiName.includes("-hisui") ||
+            apiName.includes("-paldea") ||
+            apiName.includes("-gmax") ||
+            apiName.includes("-mega") ||
+            apiName.includes("-primal")
+          )
+        ) {
           return {
             name: apiName,
             displayName: capitalize(apiName.replace(/-/g, " ")),
             id: id,
-           dexNumber: dexNumber,
-hideNumber: apiName.includes("-mega") || apiName.includes("-primal"),
+            dexNumber: dexNumber,
+            section: apiName.includes("-hisui") ? "Hisuian Forms" :
+                     apiName.includes("-gmax") ? "GMAX" :
+                     apiName.includes("-alola") ? "Alola" :
+                     apiName.includes("-galar") ? "Galar" :
+                     apiName.includes("-paldea") ? "Paldea" :
+                     getGenerationSection(dexNumber),
+            hideNumber: apiName.includes("-mega") || apiName.includes("-primal"),
             apiName: apiName,
             imageUrl:
               "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" +
@@ -362,8 +434,7 @@ hideNumber: apiName.includes("-mega") || apiName.includes("-primal"),
       "We couldn't load the Pokédex. Please check your internet connection and refresh.";
   }
 }
-
-function filterPokemon() {
+ function filterPokemon() {
   const term = search.value.trim().toLowerCase();
   const selectedDex = generation.value;
 
@@ -473,11 +544,24 @@ function renderPage() {
     return;
   }
 
-  filteredPokemon.forEach(pokemon => {
-    grid.appendChild(createCard(pokemon));
+  dexSections.forEach(section => {
+    const sectionPokemon = filteredPokemon.filter(
+      pokemon => pokemon.section === section
+    );
+
+    if (sectionPokemon.length === 0) return;
+
+    const heading = document.createElement("h2");
+    heading.className = "dex-section-heading";
+    heading.textContent = section;
+
+    grid.appendChild(heading);
+
+    sectionPokemon.forEach(pokemon => {
+      grid.appendChild(createCard(pokemon));
+    });
   });
 }
-
 loadDex();
 </script>
 
