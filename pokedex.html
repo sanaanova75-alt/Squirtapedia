@@ -228,8 +228,19 @@ footer {
     >
 
     <label for="generation">📖 Choose a Pokédex</label>
-<select id="generation">
-  <option value="choose">Choose a Pokédex</option>
+<option value="choose">Choose a Pokédex</option>
+<option value="national">National Pokédex</option>
+<option value="kanto">Kanto Pokédex</option>
+<option value="johto">Johto Pokédex</option>
+<option value="hoenn">Hoenn Pokédex</option>
+<option value="sinnoh">Sinnoh Pokédex</option>
+<option value="unova">Unova Pokédex</option>
+<option value="kalos">Kalos Pokédex</option>
+<option value="alola">Alola Pokédex</option>
+<option value="galar">Galar Pokédex</option>
+<option value="hisui">Hisui Pokédex</option>
+<option value="paldea">Paldea Pokédex</option>
+   <option value="choose">Choose a Pokédex</option>
   <option value="national">National Pokédex</option>
 </select>
 </section>
@@ -445,13 +456,26 @@ async function loadDex() {
     return;
   }
 
-  filteredPokemon = allPokemon.filter(pokemon => {
-  const matchesSearch =
+filteredPokemon = allPokemon.filter(pokemon => {
+const matchesRegion =
+  selectedDex === "national" ||
+  (selectedDex === "kanto" && pokemon.section === "Kanto") ||
+  (selectedDex === "johto" && pokemon.section === "Johto") ||
+  (selectedDex === "hoenn" && pokemon.section === "Hoenn") ||
+  (selectedDex === "sinnoh" && pokemon.section === "Sinnoh") ||
+  (selectedDex === "unova" && pokemon.section === "Unova") ||
+  (selectedDex === "kalos" && pokemon.section.startsWith("Kalos")) ||
+  (selectedDex === "alola" && pokemon.section === "Alola") ||
+  (selectedDex === "galar" && pokemon.section === "Galar") ||
+  (selectedDex === "hisui" && pokemon.section === "Hisuian Forms") ||
+  (selectedDex === "paldea" &&
+    ["Paldea", "Mega Hyperspace", "Mega Lumiose"].includes(pokemon.section));
+const matchesSearch =
     pokemon.name.includes(term) ||
     (pokemon.displayName || "").toLowerCase().includes(term) ||
     String(pokemon.id).includes(term);
 
-  return matchesSearch;
+  return matchesRegion && matchesSearch;
 });
  
 
