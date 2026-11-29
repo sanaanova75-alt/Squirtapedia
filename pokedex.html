@@ -421,8 +421,9 @@ async function loadDex() {
                      apiName.includes("-alola") ? "Alola" :
                      apiName.includes("-galar") ? "Galar" :
                      apiName.includes("-paldea") ? "Paldea" :
+apiName.startsWith("raichu-mega") ? "Mega Lumiose" :
                      getGenerationSection(dexNumber),
-            hideNumber: apiName.includes("-mega") || apiName.includes("-primal"),
+           hideNumber: apiName.includes("-mega") || apiName.includes("-primal"),
             apiName: apiName,
             imageUrl:
               "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" +
