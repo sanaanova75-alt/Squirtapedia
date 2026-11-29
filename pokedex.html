@@ -421,8 +421,8 @@ async function loadDex() {
                      apiName.includes("-alola") ? "Alola" :
                      apiName.includes("-galar") ? "Galar" :
                      apiName.includes("-paldea") ? "Paldea" :
-apiName.startsWith("raichu-mega") ? "Mega Lumiose" :
-                     getGenerationSection(dexNumber),
+(apiName.includes("raichu") && apiName.includes("mega")) ? "Mega Lumiose" :
+             getGenerationSection(dexNumber),
            hideNumber: apiName.includes("-mega") || apiName.includes("-primal"),
             apiName: apiName,
             imageUrl:
